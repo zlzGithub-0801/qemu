@@ -33,6 +33,7 @@ system_ss.add(files(
   'postcopy-ram.c',
   'ram.c',
   'savevm.c',
+  'agentenv.c',
   'socket.c',
   'tls.c',
 ), gnutls, zlib)

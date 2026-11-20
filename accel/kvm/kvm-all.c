@@ -2765,8 +2765,12 @@ static int kvm_setup_dirty_ring(KVMState *s)
     if (!s->kvm_dirty_ring_size) {
         dirty_log_manual_caps =
             kvm_check_extension(s, KVM_CAP_MANUAL_DIRTY_LOG_PROTECT2);
-        dirty_log_manual_caps &= (KVM_DIRTY_LOG_MANUAL_PROTECT_ENABLE |
-                                  KVM_DIRTY_LOG_INITIALLY_SET);
+        /*
+         * AgentENV: no KVM_DIRTY_LOG_INITIALLY_SET. Guest RAM logging is on
+         * for the whole process, and memslots recreated by the boot reset
+         * (q35 PAM/SMRAM) would otherwise report every page dirty.
+         */
+        dirty_log_manual_caps &= KVM_DIRTY_LOG_MANUAL_PROTECT_ENABLE;
         s->manual_dirty_log_protect = dirty_log_manual_caps;
         if (dirty_log_manual_caps) {
             ret = kvm_vm_enable_cap(s, KVM_CAP_MANUAL_DIRTY_LOG_PROTECT2, 0,

@@ -1596,6 +1596,86 @@
 { 'command': 'xen-load-devices-state', 'data': {'filename': 'str'} }
 
 ##
+# @DirtyMemoryRange:
+#
+# A run of dirty guest RAM pages.
+#
+# @base_host_virt_addr: QEMU host virtual address of the first byte.
+#
+# @image_offset: offset of the first byte in the guest memory image.
+#
+# @length: length in bytes, a multiple of the page size.
+#
+# Since: 11.1
+##
+{ 'struct': 'DirtyMemoryRange',
+  'data': { 'base_host_virt_addr': 'uint64',
+            'image_offset': 'uint64',
+            'length': 'uint64' } }
+
+##
+# @DirtyMemoryRanges:
+#
+# Guest RAM written since boot or the last `restore`, in the layout of
+# the guest memory image (the guest main RAM block, offset 0 first).
+#
+# @memory_size: size in bytes of the guest memory image.
+#
+# @page_size: dirty tracking granularity in bytes.
+#
+# @ranges: dirty runs in ascending image order.
+#
+# Since: 11.1
+##
+{ 'struct': 'DirtyMemoryRanges',
+  'data': { 'memory_size': 'uint64',
+            'page_size': 'uint64',
+            'ranges': ['DirtyMemoryRange'] } }
+
+##
+# @dirty-memory-ranges:
+#
+# Report guest RAM written since boot or the last `restore`.  The VM
+# must be stopped.  Does not reset tracking, so a later call still
+# reports these pages.  `migrate` never includes guest main RAM; use
+# this to store it separately.
+#
+# Since: 11.1
+#
+# .. qmp-example::
+#
+#     -> { "execute": "dirty-memory-ranges" }
+#     <- { "return": {
+#            "memory_size": 4294967296, "page_size": 4096,
+#            "ranges": [ { "base_host_virt_addr": 140000000000000,
+#                          "image_offset": 1048576,
+#                          "length": 65536 } ] } }
+##
+{ 'command': 'dirty-memory-ranges', 'returns': 'DirtyMemoryRanges' }
+
+##
+# @restore:
+#
+# Load a state-only `migrate` file into a stopped VM whose guest RAM
+# is a private mapping of the memory image: a memory-backend-file with
+# mem-path=IMAGE, share=off, readonly=on and rom=off, selected with
+# -machine memory-backend.  The command line must recreate the saved
+# device topology, disks and firmware variables.  The VM stays
+# stopped; use `cont` to run it.  Resets dirty memory tracking.
+#
+# @vm-state: path of the state-only migration file.
+#
+# Since: 11.1
+#
+# .. qmp-example::
+#
+#     -> { "execute": "restore",
+#          "arguments": { "vm-state": "/tmp/vm-state.mig" } }
+#     <- { "return": {} }
+##
+{ 'command': 'restore', 'data': { 'vm-state': 'str' } }
+
+##
 # @xen-set-replication:
 #
 # Enable or disable replication.

@@ -68,6 +68,7 @@
 
 #if defined(__linux__)
 #include "qemu/userfaultfd.h"
+#include "agentenv.h"
 #endif /* defined(__linux__) */
 
 /***********************************************************/
@@ -228,6 +229,7 @@ bool migrate_ram_is_ignored(RAMBlock *block)
 {
     MigMode mode = migrate_mode();
     return !qemu_ram_is_migratable(block) ||
+           agentenv_is_guest_ram(block) ||
            mode == MIG_MODE_CPR_TRANSFER ||
            mode == MIG_MODE_CPR_EXEC ||
            (migrate_ignore_shared() && qemu_ram_is_shared(block)
@@ -2382,7 +2384,9 @@ static uint64_t ram_bytes_total_with_ignored(void)
     RCU_READ_LOCK_GUARD();
 
     RAMBLOCK_FOREACH_MIGRATABLE(block) {
-        total += block->used_length;
+        if (!agentenv_is_guest_ram(block)) {
+            total += block->used_length;
+        }
     }
     return total;
 }
@@ -3134,6 +3138,10 @@ static int ram_save_setup(QEMUFile *f, void *opaque, Error **errp)
                          | RAM_SAVE_FLAG_MEM_SIZE);
 
         RAMBLOCK_FOREACH_MIGRATABLE(block) {
+            /* Named "pc.ram" at boot but "mem" when restored from a file. */
+            if (agentenv_is_guest_ram(block)) {
+                continue;
+            }
             qemu_put_byte(f, strlen(block->idstr));
             qemu_put_buffer(f, (uint8_t *)block->idstr, strlen(block->idstr));
             qemu_put_be64(f, block->used_length);

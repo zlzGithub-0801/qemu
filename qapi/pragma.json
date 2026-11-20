@@ -81,6 +81,8 @@
         'blockdev-reopen' ],
     # Externally visible types whose member names may use uppercase
     'member-name-exceptions': [     # visible in:
+        'DirtyMemoryRange',         # dirty-memory-ranges (AgentENV)
+        'DirtyMemoryRanges',        # dirty-memory-ranges (AgentENV)
         'ACPISlotType',             # query-acpi-ospm-status
         'AcpiTableOptions',         # -acpitable
         'BlkdebugEvent',            # blockdev-add, -blockdev

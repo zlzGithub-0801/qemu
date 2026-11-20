@@ -64,6 +64,7 @@
 #include "qemu/sockets.h"
 #include "system/kvm.h"
 #include "math.h"
+#include "agentenv.h"
 
 #define NOTIFIER_ELEM_INIT(array, elem)    \
     [elem] = NOTIFIER_WITH_RETURN_LIST_INITIALIZER((array)[elem])
@@ -325,6 +326,7 @@ void migration_object_init(void)
     migration_object_check(current_migration, &error_fatal);
 
     ram_mig_init();
+    agentenv_init();
     dirty_bitmap_mig_init();
     cpr_exec_init();
 
